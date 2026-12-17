@@ -1,0 +1,8 @@
+{
+  "crons": [
+    { "path": "/api/cron/cleanup", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/group-buys", "schedule": "30 3 * * *" },
+    { "path": "/api/cron/requests", "schedule": "45 3 * * *" },
+    { "path": "/api/cron/orders", "schedule": "0 4 * * *" }
+  ]
+}

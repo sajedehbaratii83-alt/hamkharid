@@ -1,0 +1,24 @@
+# Local development database only (NOT for production).
+#   docker compose up -d
+services:
+  db:
+    image: postgres:16
+    container_name: hamkharid-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hamkharid
+      POSTGRES_PASSWORD: hamkharid
+      POSTGRES_DB: hamkharid
+    ports:
+      # Port 15432 on purpose: on many Windows PCs the usual 5432 (and 5433) is reserved by the system / WSL.
+      - "127.0.0.1:15432:5432"   # reachable from this computer only
+    volumes:
+      - hamkharid-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hamkharid -d hamkharid"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  hamkharid-data:

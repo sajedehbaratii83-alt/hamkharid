@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          APP_URL: http://localhost:3000
+
+  # Runs the SAME auth behavior tests against a real PostgreSQL (migrations included).
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hamkharid_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/hamkharid_test
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/hamkharid_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm test
+
+  # Real browser tests (RTL, mobile + desktop, full interest flow). Needs a database and demo data.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hamkharid_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/hamkharid_e2e
+      OTP_HASH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      ENABLE_MOCK_SMS: "true"
+      APP_URL: http://localhost:3000
+      # Sandbox payments (fake money) so the payment e2e tests run. These policy values are test placeholders.
+      PAYMENT_PROVIDER: test
+      PAYMENT_WEBHOOK_SECRET: ci-only-webhook-secret-ci-only-webhook-secret
+      PAYMENT_POLICY_JSON: '{"groupBuyPaymentTiming":"pay_on_join","groupBuyPriceRule":"final_tier_for_all","groupBuyFailedThreshold":"refund_all","groupBuyWithdrawBeforeClose":true,"buyerCancelUntil":"before_shipping","orderPaymentWindowMinutes":30,"completionGraceDays":0}'
+      E2E_PAYMENTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: npm run db:seed:dev
+      - run: npm run db:seed:demo
+      - run: npm run test:e2e
