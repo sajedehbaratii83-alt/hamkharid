@@ -3,7 +3,8 @@ import type postgres from "postgres";
 import { canTransitionOrder, type OrderStatus } from "../domain/order";
 import { canTransition } from "../domain/group-buy";
 
-export type Db = postgres.Sql;
+/** Pool or transaction (see QueryRunner in db/client.ts). */
+export type Db = postgres.ISql;
 export type ActorRole = "buyer" | "seller" | "system";
 
 export async function addOrderEvent(

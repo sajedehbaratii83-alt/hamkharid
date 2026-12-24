@@ -192,7 +192,7 @@ export function QuickDock() {
           </button>
         </header>
 
-        <nav aria-label={t.title} className="flex-1 overflow-y-auto">
+        <nav aria-label={fa.nav.mainNav} className="flex-1 overflow-y-auto">
           {groups.map((group) => (
             <section key={group.title} aria-label={group.title}>
               <h3 className="bg-brand-50/70 px-5 py-2 text-sm font-bold text-muted">{group.title}</h3>

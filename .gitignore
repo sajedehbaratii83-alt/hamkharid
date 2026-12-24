@@ -34,3 +34,6 @@ npm-debug.log*
 *.sqlite
 *.db
 /uploads/
+
+# an accidental nested copy of this project must never be committed or type-checked
+/hamkharid/

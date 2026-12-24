@@ -42,16 +42,16 @@ interface DemoGroupBuy {
 
 /** Fictional Mashhad stores. Names are clearly demo data (the DB adds the "[نمونه]" prefix). */
 const DEMO_SELLERS = [
-  { phone: "+989000000003", user: "فروشنده", store: "لوازم خانگی طوس", slug: "demo-store" },
-  { phone: "+989000000004", user: "فروشنده ۲", store: "دیجیتال آریا", slug: "demo-store-2" },
-  { phone: "+989000000005", user: "فروشنده ۳", store: "ورزش و سفر پاسارگاد", slug: "demo-store-3" },
+  { phone: "+989000000003", user: "فروشنده", store: "فروشگاه لوازم خانگی طوس", slug: "demo-store" },
+  { phone: "+989000000004", user: "فروشنده ۲", store: "فروشگاه دیجیتال آریا", slug: "demo-store-2" },
+  { phone: "+989000000005", user: "فروشنده ۳", store: "فروشگاه ورزش و سفر پاسارگاد", slug: "demo-store-3" },
 ] as const;
 
 const DEMOS: DemoGroupBuy[] = [
   {
-    title: "[نمونه] کتری برقی استیل مدل K-220",
+    title: "[نمونه] کتری برقی استیل مدل K-۲۲۰",
     brand: "نمونه‌برند",
-    model: "K-220",
+    model: "K-۲۲۰",
     categorySlug: "home-kitchen",
     description: "کتری برقی با بدنه‌ی استیل ضدزنگ، مناسب استفاده‌ی روزمره. (داده‌ی نمونه برای توسعه)",
     specs: [
@@ -169,9 +169,9 @@ const DEMOS: DemoGroupBuy[] = [
     endsInMs: -1 * DAY,
   },
   {
-    title: "[نمونه] گوشی هوشمند ۱۲۸ گیگابایت مدل A15",
+    title: "[نمونه] گوشی هوشمند ۱۲۸ گیگابایت مدل A۱۵",
     brand: "آرمان",
-    model: "A15",
+    model: "A۱۵",
     categorySlug: "digital",
     description: "گوشی با نمایشگر ۶٫۵ اینچ، دوربین ۵۰ مگاپیکسل و باتری ۵۰۰۰ میلی‌آمپر. (داده‌ی نمونه برای توسعه)",
     specs: [
@@ -222,14 +222,14 @@ const DEMOS: DemoGroupBuy[] = [
     delivery: [1, 2],
   },
   {
-    title: "[نمونه] ساعت هوشمند مدل S5",
+    title: "[نمونه] ساعت هوشمند مدل S۵",
     brand: "آرمان",
-    model: "S5",
+    model: "S۵",
     categorySlug: "digital",
     description: "ساعت هوشمند ضدآب با پایش ضربان و خواب و باتری ۷ روزه. (داده‌ی نمونه برای توسعه)",
     specs: [
       { label: "صفحه", value: "۱٫۸ اینچ AMOLED" },
-      { label: "ضدآب", value: "IP68" },
+      { label: "ضدآب", value: "IP۶۸" },
     ],
     warrantyMonths: 12,
     minTotal: 25,
@@ -472,7 +472,7 @@ const DEMOS: DemoGroupBuy[] = [
     description: "اسپیکر قابل‌حمل با باتری ۱۲ ساعته و اتصال دو‌به‌دو. (داده‌ی نمونه برای توسعه)",
     specs: [
       { label: "توان", value: "۲۰ وات" },
-      { label: "ضدآب", value: "IPX7" },
+      { label: "ضدآب", value: "IPX۷" },
     ],
     warrantyMonths: 12,
     minTotal: 20,
@@ -773,7 +773,7 @@ async function main() {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
     const now = new Date();
-    const demoSellers = [];
+    const demoSellers: Awaited<ReturnType<typeof ensureDemoSeller>>[] = [];
     for (const d of DEMO_SELLERS) demoSellers.push(await ensureDemoSeller(sql, d.phone, d.user, d.store, d.slug));
     await sql.begin(async (tx) => {
 

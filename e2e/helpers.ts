@@ -23,6 +23,8 @@ export async function loginWithDevCode(page: Page, phone = randomMobile()) {
     .split(" ")
     .find((part) => /^\d{6}$/.test(part));
   if (!code) throw new Error("Dev code not found. Is ENABLE_MOCK_SMS=true?");
-  await page.getByLabel("کد تأیید", { exact: true }).fill(code);
+  // By accessible name (role + name), not raw label text: the visible label is "کد تأیید*" (required marker),
+  // but its accessible name, which is what assistive technology reads, is exactly "کد تأیید".
+  await page.getByRole("textbox", { name: "کد تأیید", exact: true }).fill(code);
   await page.getByRole("button", { name: "ورود", exact: true }).click();
 }

@@ -35,15 +35,18 @@ describe("decidePaymentEvent", () => {
   const payment: PaymentRecord = { id: "p1", providerRef: "ref1", amountToman: 5_000_000, currency: "IRT", status: "initiated" };
   const event: PaymentEvent = { eventId: "e1", paymentId: "p1", providerRef: "ref1", status: "succeeded", amountToman: 5_000_000, currency: "IRT" };
   const ok: ProviderVerification = { status: "succeeded", amountToman: 5_000_000, currency: "IRT" };
-  const base = {
+  // Typed with the REAL input contract of decidePaymentEvent, so every fixture value is checked against the domain
+  // types (OrderStatus, OrderType, ...) and no type assertion is needed.
+  type DecideInput = Parameters<typeof decidePaymentEvent>[0];
+  const base: DecideInput = {
     event,
     payment,
-    order: { status: "pending_payment" as const, type: "rfq" as const },
+    order: { status: "pending_payment", type: "rfq" },
     orderHasOtherVerifiedPayment: false,
     groupOpen: true,
-    verification: ok as ProviderVerification | null,
+    verification: ok,
   };
-  const decide = (patch: Partial<typeof base> = {}) => decidePaymentEvent({ ...base, ...patch });
+  const decide = (patch: Partial<DecideInput> = {}) => decidePaymentEvent({ ...base, ...patch });
 
   it("a verified success marks the rfq order paid", () => {
     expect(decide()).toEqual({ kind: "mark_verified", orderNext: "paid" });

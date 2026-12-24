@@ -79,7 +79,9 @@ test("full flow: buyer request → seller offer → buyer compares and selects �
   await expect(seller).toHaveURL(requestUrl);
   await seller.getByLabel("حداقل تعداد سفارش").fill("1");
   await seller.getByLabel("تعداد قابل تأمین").fill("20");
-  await seller.getByLabel("قیمت هر واحد (تومان)", { exact: true }).first().fill("۱٬۲۰۰٬۰۰۰");
+  // By accessible name: the required base-price label shows a "*" marker (aria-hidden), and an exact LABEL-TEXT match would
+  // wrongly land on the optional price-tier field that carries the same words. Role queries also skip hidden inputs.
+  await seller.getByRole("textbox", { name: "قیمت هر واحد (تومان)", exact: true }).first().fill("۱٬۲۰۰٬۰۰۰");
   await seller.getByLabel("زمان تحویل (روز)").fill("4");
   await seller.getByRole("button", { name: "ثبت پیشنهاد" }).click();
   await expect(seller.getByText("پیشنهاد شما ثبت شد.")).toBeVisible();
@@ -88,15 +90,21 @@ test("full flow: buyer request → seller offer → buyer compares and selects �
   await buyer.reload();
   await expect(buyer.getByText("[نمونه] فروشگاه").first()).toBeVisible();
   await buyer.getByRole("button", { name: "انتخاب این پیشنهاد" }).click();
-  await expect(buyer.getByText("پیشنهاد انتخاب شد.")).toBeVisible();
-  await expect(buyer.getByText("هیچ سفارش یا پرداختی ثبت نشده").first()).toBeVisible();
+  // The form's one-off message ("... انتخاب شد.") disappears when the page re-renders into the "selected" state, so assert
+  // the durable state instead: the request shows "پیشنهاد انتخاب شد" and offers the next step (checkout).
+  await expect(buyer.getByText("پیشنهاد انتخاب شد", { exact: true }).first()).toBeVisible();
+  await expect(buyer.getByText("ادامه و پرداخت", { exact: true }).first()).toBeVisible();
+  // Contract: selecting an offer never creates an order. The app words it two ways depending on whether checkout is
+  // configured ("... هیچ سفارشی ثبت نشده" / "... هیچ سفارش یا پرداختی ثبت نشده"); both must say that nothing was created.
+  await expect(buyer.getByText(/هیچ سفارش(?: یا پرداخت)?ی ثبت نشده/).first()).toBeVisible();
 
   await seller.reload();
   await expect(seller.getByText("خریدار پیشنهاد شما را انتخاب کرد")).toBeVisible();
 
   // Buyer changes their mind.
   await buyer.getByRole("button", { name: "تغییر انتخاب" }).click();
-  await expect(buyer.getByText("انتخاب برداشته شد.")).toBeVisible();
+  // Durable state after un-selecting: the offer can be selected again (the one-off message is gone with the old panel).
+  await expect(buyer.getByRole("button", { name: "انتخاب این پیشنهاد" })).toBeVisible();
 
   await buyerCtx.close();
   await sellerCtx.close();

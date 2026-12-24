@@ -42,6 +42,9 @@ test("detail page shows progress, tiers and clearly separates interest from conf
 test("registering interest requires login, then saves and can be withdrawn", async ({ page }) => {
   await page.goto("/group-buys?q=" + encodeURIComponent("کتری"));
   await page.locator("article").first().getByRole("link").first().click();
+  // Client-side navigation is asynchronous: wait until we are really on the detail page BEFORE remembering its URL
+  // (reading page.url() right after click() can still return the list URL).
+  await page.waitForURL(/\/group-buys\/[0-9a-f-]{36}$/);
   const detailUrl = page.url();
 
   // Logged out: the CTA leads to login and back to this page.

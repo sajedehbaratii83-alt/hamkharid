@@ -14,7 +14,9 @@ const address = { recipient: "علی رضایی", phone: "09123456789", city: "�
 async function fillAddress(page: import("@playwright/test").Page) {
   await page.getByLabel("نام تحویل‌گیرنده").fill(address.recipient);
   await page.getByLabel("شماره موبایل تحویل‌گیرنده").fill(address.phone);
-  await page.getByLabel("شهر", { exact: true }).fill(address.city);
+  // Accessible name (role + name): the visible label is "شهر*" (required marker, aria-hidden), and an exact label-TEXT match
+  // would never find it. "exact" is still needed so "شهر" does not also match other fields that merely contain the word.
+  await page.getByRole("textbox", { name: "شهر", exact: true }).fill(address.city);
   await page.getByLabel("کد پستی (۱۰ رقم)").fill(address.postalCode);
   await page.getByLabel("آدرس کامل").fill(address.address);
 }

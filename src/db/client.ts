@@ -4,6 +4,13 @@ import { getEnv } from "@/lib/env";
 
 export type Sql = postgres.Sql;
 
+/**
+ * Anything that can run a query: the shared pool (`Sql`) OR the transaction handle that `sql.begin()` passes to its
+ * callback (`TransactionSql`). In postgres.js both extend `ISql`, but TransactionSql does NOT extend Sql, so helpers
+ * that are called from inside a transaction must take this type (not `Sql`). Use `Sql` only where `.begin()`/`.end()` is needed.
+ */
+export type QueryRunner = postgres.ISql;
+
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
     super("DATABASE_URL is not set. See docs/SETUP.md (database section).");

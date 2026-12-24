@@ -1,5 +1,23 @@
 # Changelog
 
+## [CI fix] - one consistent, buildable, tested version
+**Build / types**
+- `QueryRunner = postgres.ISql` (src/db/client.ts): in postgres.js `Sql` and `TransactionSql` both extend `ISql`, but `TransactionSql` is NOT a `Sql`. Helpers that run inside `sql.begin()` now take `QueryRunner` (src/notifications/queries.ts, src/orders/internal.ts). This fixes all 26 TypeScript errors (admin, orders, sellers, notifications), not only the first one Vercel printed.
+- `tsconfig.json` excludes a nested `hamkharid/` folder and `.gitignore` ignores it (an accidental copy of the project inside the project made `tsc` type-check an old snapshot).
+- `src/app/robots.ts` no longer needs database/secret variables at build time.
+- Google Fonts removed: Vazirmatn (SIL OFL) ships in `src/app/fonts/` and is loaded with `next/font/local`. Same font, same weights, build no longer needs internet.
+- `package-lock.json` added (CI uses `npm ci`).
+
+**Tests**
+- `payment.test.ts`: fixtures typed with the real `decidePaymentEvent` input type (no casts).
+- `vitest.config.ts`: `server-only` stub so server modules can be imported by tests (fixes `phase6.pg.test.ts`).
+- `scripts/seed-demo.ts`: typed `demoSellers`; store names keep the word "فروشگاه"; demo titles/models/specs use Persian digits.
+- e2e (never executed before, so several tests were out of date): OTP field and price/city fields are found by accessible name (visible labels carry a "*" marker); the click-then-read-URL race is fixed; the request flow asserts the durable states of Phase 5 ("پیشنهاد انتخاب شد" + "ادامه و پرداخت") instead of one-off form messages and accepts both wordings of "no order was created".
+
+**Behavior**
+- Detail pages (`/group-buys/[id]`, `/requests/[id]`, `/stores/[slug]`, `/dev/pay/[ref]`) now return a real **HTTP 404** for unknown ids (they returned 200 because a root-wide `loading.tsx` streamed the page first). The group-buy LIST keeps its loading skeleton through a `(list)` route group; the URL does not change. The root-wide skeleton was removed.
+- Drawer navigation landmark is named "ناوبری اصلی" again (accessibility contract used by the mobile-menu test).
+
 ## [Local DB port] 
 - `docker-compose.yml` now publishes Postgres on **15432** (and `setup:local` defaults to it), so copying a new zip over your folder no longer puts the old, Windows-reserved 5432 back.
 

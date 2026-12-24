@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { fa } from "@/messages/fa";
 import { Header } from "@/components/layout/header";
@@ -11,10 +11,14 @@ import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register"
 import { SessionProvider } from "@/components/auth/session-provider";
 import { THEME_COOKIE, parseTheme, themeClass } from "@/lib/theme";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic", "latin"],
+// Vazirmatn (SIL Open Font License, see ./fonts/OFL.txt) is shipped inside the project as a variable font that
+// covers Persian and Latin. The build and the site no longer depend on Google Fonts being reachable.
+const vazirmatn = localFont({
+  src: "./fonts/Vazirmatn-Variable.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-vazirmatn",
+  fallback: ["Tahoma", "system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {

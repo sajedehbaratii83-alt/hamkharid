@@ -1,9 +1,9 @@
 import "server-only";
-import type { Sql } from "@/db/client";
+import type { QueryRunner } from "@/db/client";
 import { isInternalPath, sanitizeParams, type NotificationKind, type NotificationParams } from "@/domain/notification";
 
 /** Anything that can run a query: the pool or a transaction. */
-type Db = Sql;
+type Db = QueryRunner;
 
 export interface NotificationRow {
   id: string;
