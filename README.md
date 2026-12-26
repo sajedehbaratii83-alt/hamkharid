@@ -35,6 +35,6 @@ Full instructions: [`docs/SETUP.md`](docs/SETUP.md)
 - [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — tokens, rules, components
 - [`docs/ui-reference/`](docs/ui-reference) — UI source-of-truth images
 - [`CHANGELOG.md`](CHANGELOG.md)
-
+test preview
 ## Phases
 0 Spec ✅ · 1 Foundation ✅ · 2 DB+Auth ✅ · 3 Marketplace ✅ · 4 Requests+Offers ✅ · 5 Orders+Payment ✅ (sandbox) · 6 Dashboards+Admin · 7 Hardening
