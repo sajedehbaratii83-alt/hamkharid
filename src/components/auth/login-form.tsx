@@ -15,6 +15,7 @@ import { SelectField, TextField } from "@/components/ui/fields";
 
 /** Two-step phone login: 1) phone -> SMS code, 2) enter code. Same flow for sign-in and sign-up. */
 export function LoginForm({ next, mode = "login" }: { next: string; mode?: "login" | "register" }) {
+  const [showPassword, setShowPassword] = useState(false);
   const [fields, setFields] = useState({ name: "", city: "", password: "" });
   const set = (key: keyof typeof fields) => (event: { target: { value: string } }) =>
     setFields((old) => ({ ...old, [key]: event.target.value }));
@@ -72,8 +73,12 @@ export function LoginForm({ next, mode = "login" }: { next: string; mode?: "logi
                 options={CITIES.map((c) => ({ value: c, label: c }))} required />
             </>
           )}
-          <TextField name="password" type="password" label="رمز عبور" hint="حداقل ۸ کاراکتر" value={fields.password}
+          <TextField name="password" type={showPassword ? "text" : "password"} label="رمز عبور" hint="حداقل ۸ کاراکتر" value={fields.password}
             onChange={set("password")} autoComplete={mode === "register" ? "new-password" : "current-password"} dir="ltr" required />
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+            <input type="checkbox" className="size-4" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} />
+            نمایش رمز عبور
+          </label>
           <Button type="submit" size="lg" fullWidth loading={requesting}>
             {fa.auth.sendCode}
           </Button>
