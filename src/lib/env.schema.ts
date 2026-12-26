@@ -14,6 +14,11 @@ const schema = z.object({
   VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
   ENABLE_MOCK_SMS: flag,
+  /**
+   * PUBLIC DEMO ONLY (class presentation). Treats the deployment as non-production, so mock SMS, the fake payment
+   * gateway and demo data work on the main domain. Anyone can log in with any number. Remove before real users.
+   */
+  DEMO_MODE: flag,
   ALLOW_MOCK_SMS_IN_PREVIEW: flag,
 
   // Database (Phase 2). Use the pooled URL for the app and the unpooled one for migrations.
@@ -51,9 +56,7 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
   const env = schema.parse(source);
 
   // On Vercel, preview builds also have NODE_ENV=production, so VERCEL_ENV decides.
-  const isProduction = env.VERCEL_ENV
-    ? env.VERCEL_ENV === "production"
-    : env.NODE_ENV === "production";
+  const isProduction = isProductionEnv(env);
   const isPreview = env.VERCEL_ENV === "preview";
 
   if (env.ENABLE_MOCK_SMS) {
@@ -76,7 +79,7 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
   }
 
   // A deployed Vercel environment without these can never work: fail at startup, not at first login.
-  if (isProduction || isPreview) {
+  if (env.DEMO_MODE || isProduction || isPreview) {
     const missing = (["DATABASE_URL", "OTP_HASH_SECRET"] as const).filter((key) => !env[key]);
     if (missing.length > 0) {
       throw new Error(`Missing required environment variable(s) for a deployed environment: ${missing.join(", ")}`);
@@ -89,11 +92,11 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
 /** True when mock SMS is on AND the environment is not production-like. Defense in depth. */
 export function isMockSmsActive(env: AppEnv): boolean {
   if (!env.ENABLE_MOCK_SMS) return false;
-  const production = env.VERCEL_ENV ? env.VERCEL_ENV === "production" : env.NODE_ENV === "production";
-  return !production;
+  return !isProductionEnv(env);
 }
 
 /** True for Vercel production (or NODE_ENV=production when not on Vercel). */
-export function isProductionEnv(env: Pick<AppEnv, "VERCEL_ENV" | "NODE_ENV">): boolean {
+export function isProductionEnv(env: Pick<AppEnv, "VERCEL_ENV" | "NODE_ENV"> & { DEMO_MODE?: boolean }): boolean {
+  if (env.DEMO_MODE) return false;
   return env.VERCEL_ENV ? env.VERCEL_ENV === "production" : env.NODE_ENV === "production";
 }
