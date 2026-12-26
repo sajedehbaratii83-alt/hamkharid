@@ -13,6 +13,19 @@ const RULES: [pattern: string, file: string][] = [
   ["%کفش%", "shoes"],
   ["%جاروبرقی%", "vacuum"],
   ["%مخلوط%", "blender"],
+  ["%ماگ%", "mug"],
+  ["%گوشی%", "phone"],
+  ["%پاوربانک%", "powerbank"],
+  ["%ساعت هوشمند%", "watch"],
+  ["%قابلمه%", "cookware"],
+  ["%مایکروویو%", "microwave"],
+  ["%کت‌وشلوار%", "suit"],
+  ["%سشوار%", "hairdryer"],
+  ["%فشارسنج%", "pressure"],
+  ["%چادر%", "tent"],
+  ["%دوچرخه%", "bike"],
+  ["%اسپیکر%", "speaker"],
+  ["%تلویزیون%", "tv"],
 ];
 
 async function main() {
