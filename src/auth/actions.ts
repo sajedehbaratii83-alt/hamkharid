@@ -40,8 +40,9 @@ async function checkAccount(formData: FormData, rawPhone: string, ip: string): P
     if (name.length < 3 || !formData.get("city")) return "نام و شهر خود را کامل وارد کنید.";
   }
   const limiter = createPgRateLimiter(getDb());
-  for (const key of [`pwd:phone:${phone}`, `pwd:ip:${ip}`]) {
-    const hit = await limiter.hit(key, { limit: 10, windowSec: 900 }, new Date());
+  // A shared network (a classroom, CI) has one IP, so its limit is higher than the per-phone one.
+  for (const [key, limit] of [[`pwd:phone:${phone}`, 10], [`pwd:ip:${ip}`, 100]] as const) {
+    const hit = await limiter.hit(key, { limit, windowSec: 900 }, new Date());
     if (!hit.allowed) return withRetry(e.rateLimited, hit.retryAfterSec);
   }
   const stored = await findPasswordHash(phone);
