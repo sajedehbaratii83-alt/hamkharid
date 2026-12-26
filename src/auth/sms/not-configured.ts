@@ -2,7 +2,7 @@ import type { SmsMessage, SmsProvider } from "../ports";
 
 /**
  * Used when no real SMS provider has been wired in yet. Sending fails safely:
- * the OTP is never logged, and the user sees a generic "could not send" message.
+ * the OTP is never logged, and the user sees a generic "could not send" 
  */
 export class NotConfiguredSmsProvider implements SmsProvider {
   async send(_message: SmsMessage): Promise<{ ok: boolean }> {

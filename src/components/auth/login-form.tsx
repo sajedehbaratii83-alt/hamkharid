@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
+import { CITIES } from "@/domain/cities";
+import { routes } from "@/lib/routes";
 import { fa } from "@/messages/fa";
 import { formatIranMobile, normalizeIranMobile } from "@/lib/phone";
 import { toPersianDigits } from "@/lib/persian";
@@ -8,10 +11,21 @@ import { requestOtpAction, verifyOtpAction } from "@/auth/actions";
 import { initialLoginState } from "@/auth/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { TextField } from "@/components/ui/fields";
+import { SelectField, TextField } from "@/components/ui/fields";
 
 /** Two-step phone login: 1) phone -> SMS code, 2) enter code. Same flow for sign-in and sign-up. */
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, mode = "login" }: { next: string; mode?: "login" | "register" }) {
+  const [fields, setFields] = useState({ name: "", city: "", password: "" });
+  const set = (key: keyof typeof fields) => (event: { target: { value: string } }) =>
+    setFields((old) => ({ ...old, [key]: event.target.value }));
+  const hidden = (
+    <>
+      <input type="hidden" name="mode" value={mode} />
+      <input type="hidden" name="name" value={fields.name} />
+      <input type="hidden" name="city" value={fields.city} />
+      <input type="hidden" name="password" value={fields.password} />
+    </>
+  );
   const [reqState, requestAction, requesting] = useActionState(requestOtpAction, initialLoginState);
   const [verState, verifyAction, verifying] = useActionState(verifyOtpAction, initialLoginState);
   const [editingPhone, setEditingPhone] = useState(false);
@@ -50,10 +64,25 @@ export function LoginForm({ next }: { next: string }) {
             className="text-start"
             required
           />
+          <input type="hidden" name="mode" value={mode} />
+          {mode === "register" && (
+            <>
+              <TextField name="name" label="نام و نام خانوادگی" value={fields.name} onChange={set("name")} maxLength={60} required />
+              <SelectField name="city" label="شهر" placeholder="انتخاب شهر" value={fields.city} onChange={set("city")}
+                options={CITIES.map((c) => ({ value: c, label: c }))} required />
+            </>
+          )}
+          <TextField name="password" type="password" label="رمز عبور" hint="حداقل ۸ کاراکتر" value={fields.password}
+            onChange={set("password")} autoComplete={mode === "register" ? "new-password" : "current-password"} dir="ltr" required />
           <Button type="submit" size="lg" fullWidth loading={requesting}>
             {fa.auth.sendCode}
           </Button>
         </form>
+        <p className="mt-4 text-center text-sm">
+          <Link href={mode === "login" ? routes.register : routes.login} className="font-bold text-brand-700 underline">
+            {mode === "login" ? "حساب ندارید؟ ثبت‌نام کنید" : "حساب دارید؟ وارد شوید"}
+          </Link>
+        </p>
       </Card>
     );
   }
@@ -90,6 +119,7 @@ export function LoginForm({ next }: { next: string }) {
       <form action={verifyAction} className="space-y-5" noValidate>
         <input type="hidden" name="phone" value={reqState.phone} />
         <input type="hidden" name="next" value={next} />
+        {hidden}
         <TextField
           name="code"
           label={fa.auth.codeLabel}
@@ -111,6 +141,7 @@ export function LoginForm({ next }: { next: string }) {
       <form action={requestAction} className="space-y-2">
         <input type="hidden" name="phone" value={reqState.phone} />
         <input type="hidden" name="intent" value="resend" />
+        {hidden}
         {reqState.error && (
           <p role="alert" className="text-sm font-medium text-danger-700">
             {reqState.error}

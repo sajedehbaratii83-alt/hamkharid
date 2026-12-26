@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { fa } from "@/messages/fa";
 import { formatRemaining } from "@/lib/persian";
 import { routes } from "@/lib/routes";
+import { getDb } from "@/db/client";
+import { normalizeIranMobile } from "@/lib/phone";
 import { getClientIp } from "./ip";
+import { completeRegistration, findPasswordHash, passwordMatches } from "./password";
+import { createPgRateLimiter } from "./pg-store";
 import { safeRedirectPath } from "./redirect";
 import { getAuthService } from "./server";
 import type { VerifyOtpResult } from "./service";
@@ -24,6 +28,28 @@ function logFailure(where: string, error: unknown) {
   console.error(`[auth] ${where} failed:`, error instanceof Error ? error.name : "unknown");
 }
 
+/** Returns an error message, or null when a code may be sent. */
+async function checkAccount(formData: FormData, rawPhone: string, ip: string): Promise<string | null> {
+  const phone = normalizeIranMobile(rawPhone);
+  if (!phone) return e.invalidPhone;
+  const register = formData.get("mode") === "register";
+  const password = String(formData.get("password") ?? "").slice(0, 100);
+  if (password.length < 8) return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+  if (register) {
+    const name = String(formData.get("name") ?? "").trim();
+    if (name.length < 3 || !formData.get("city")) return "نام و شهر خود را کامل وارد کنید.";
+  }
+  const limiter = createPgRateLimiter(getDb());
+  for (const key of [`pwd:phone:${phone}`, `pwd:ip:${ip}`]) {
+    const hit = await limiter.hit(key, { limit: 10, windowSec: 900 }, new Date());
+    if (!hit.allowed) return withRetry(e.rateLimited, hit.retryAfterSec);
+  }
+  const stored = await findPasswordHash(phone);
+  if (register) return stored ? "این شماره قبلاً ثبت‌نام کرده است. وارد شوید." : null;
+  if (!stored) return "حسابی با این شماره نیست. اول ثبت‌نام کنید.";
+  return passwordMatches(password, stored) ? null : "رمز عبور نادرست است.";
+}
+
 /** Step 1: send the code. */
 export async function requestOtpAction(_prev: LoginFormState, formData: FormData): Promise<LoginFormState> {
   const phone = String(formData.get("phone") ?? "").slice(0, 40);
@@ -31,7 +57,10 @@ export async function requestOtpAction(_prev: LoginFormState, formData: FormData
   const errorStep = resend ? "code" : "phone";
 
   try {
-    const result = await getAuthService().requestOtp({ phone, ip: getClientIp(await headers()) });
+    const ip = getClientIp(await headers());
+    const problem = await checkAccount(formData, phone, ip);
+    if (problem) return { step: errorStep, phone, error: problem };
+    const result = await getAuthService().requestOtp({ phone, ip });
     if (result.ok) {
       return { step: "code", phone, devCode: result.devCode, resendAfterSec: result.resendAfterSec };
     }
@@ -85,6 +114,18 @@ export async function verifyOtpAction(_prev: LoginFormState, formData: FormData)
               ? e.accountUnavailable
               : e.invalidCode;
     return { step: "code", phone, error: message };
+  }
+
+  const password = String(formData.get("password") ?? "").slice(0, 100);
+  if (formData.get("mode") === "register" && password.length >= 8) {
+    const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+    const city = String(formData.get("city") ?? "").slice(0, 60);
+    try {
+      await completeRegistration(result.user.id, name, city, password);
+    } catch (error) {
+      logFailure("register", error);
+      return { step: "code", phone, error: e.unavailable };
+    }
   }
 
   jar.set(SESSION_COOKIE_NAME, result.token, sessionCookieOptions(result.expiresAt));
