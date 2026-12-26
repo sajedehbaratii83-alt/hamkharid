@@ -8,7 +8,7 @@ import { routes } from "@/lib/routes";
 import { getDb } from "@/db/client";
 import { normalizeIranMobile } from "@/lib/phone";
 import { getClientIp } from "./ip";
-import { completeRegistration, findPasswordHash, passwordMatches } from "./password";
+import { completeRegistration, findPasswordHash, isProtectedPhone, passwordMatches, resetPassword } from "./password";
 import { createPgRateLimiter } from "./pg-store";
 import { safeRedirectPath } from "./redirect";
 import { getAuthService } from "./server";
@@ -48,6 +48,9 @@ async function checkAccount(formData: FormData, rawPhone: string, ip: string): P
   const stored = await findPasswordHash(phone);
   if (register) return stored ? "این شماره قبلاً ثبت‌نام کرده است. وارد شوید." : null;
   if (!stored) return "حسابی با این شماره نیست. اول ثبت‌نام کنید.";
+  if (formData.get("mode") === "reset") {
+    return isProtectedPhone(phone) ? "رمز حساب‌های آزمایشی قابل تغییر نیست." : null;
+  }
   return passwordMatches(password, stored) ? null : "رمز عبور نادرست است.";
 }
 
@@ -125,6 +128,18 @@ export async function verifyOtpAction(_prev: LoginFormState, formData: FormData)
       await completeRegistration(result.user.id, name, city, password);
     } catch (error) {
       logFailure("register", error);
+      return { step: "code", phone, error: e.unavailable };
+    }
+  }
+
+  if (formData.get("mode") === "reset" && password.length >= 8 && !isProtectedPhone(result.user.phoneE164)) {
+    try {
+      await resetPassword(result.user.id, password);
+      // Sign out every other device that used the old password.
+      const current = await getAuthService().validateSession(result.token);
+      await getAuthService().logoutAll(result.user.id, current?.sessionId);
+    } catch (error) {
+      logFailure("reset", error);
       return { step: "code", phone, error: e.unavailable };
     }
   }

@@ -30,3 +30,11 @@ export async function completeRegistration(userId: string, name: string, city: s
       ON CONFLICT (user_id) DO UPDATE SET default_city = ${city}, updated_at = now()`;
   });
 }
+
+/** Demo accounts have published numbers and the demo code is visible on screen, so they cannot be reset. */
+export const isProtectedPhone = (phone: string) => phone.startsWith("+9890000000");
+
+/** Called only after the SMS code is verified. */
+export async function resetPassword(userId: string, password: string): Promise<void> {
+  await getDb()`UPDATE users SET password_hash = ${hashPassword(password)} WHERE id = ${userId}`;
+}
