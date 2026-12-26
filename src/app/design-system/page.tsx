@@ -46,7 +46,7 @@ export default function DesignSystemPage() {
   return (
     <Container className="space-y-12 py-12">
       <header className="space-y-2">
-        <h1 className="text-3xl font-extrabold text-brand-900">سیستم طراحی همخرید</h1>
+        <h1 className="text-3xl font-extrabold text-brand-900">سیستم طراحی هم خرید</h1>
         <p className="text-muted">
           صفحه‌ی داخلی برای دیدن توکن‌ها و کامپوننت‌ها. اعداد این صفحه نمونه‌اند و داده‌ی واقعی نیستند.
         </p>
