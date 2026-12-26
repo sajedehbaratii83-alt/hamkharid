@@ -8,7 +8,7 @@ export function CategoryPills({ categories, active }: { categories: Category[]; 
   const pill = "inline-flex min-h-11 items-center rounded-full border px-5 font-medium transition-colors";
   return (
     <nav aria-label={fa.market.listing.categories}>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex gap-2 overflow-x-auto pb-2 [&>li]:shrink-0 lg:flex-wrap lg:overflow-visible lg:pb-0">
         <li>
           <Link
             href={routes.groupBuys}

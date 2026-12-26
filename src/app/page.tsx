@@ -112,18 +112,18 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-cream to-cream">
         <div aria-hidden="true" className="pointer-events-none absolute -start-24 top-0 size-96 rounded-full bg-brand-100 opacity-80 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -end-20 top-40 size-72 rounded-full bg-accent-100 opacity-60 blur-3xl" />
-        <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-[1.25fr_0.75fr_1.1fr] lg:py-16">
-          <div className="space-y-6">
+        <Container className="relative grid items-center gap-6 py-6 lg:gap-8 lg:grid-cols-[1.25fr_0.75fr_1.1fr] lg:py-16">
+          <div className="space-y-4 lg:space-y-6">
             <p className="inline-flex flex-wrap items-center gap-2 rounded-full border border-brand-200 bg-surface px-4 py-1.5 text-sm font-medium text-brand-700 shadow-soft">
               <span aria-hidden="true" className="size-2 rounded-full bg-accent-500" />
               {fa.launch.note}
               <span className="text-muted">· {fa.launch.noteHint}</span>
             </p>
-            <h1 className="max-w-xl text-3xl font-extrabold leading-snug text-brand-900 sm:text-4xl lg:text-[2.75rem] lg:leading-snug">
+            <h1 className="max-w-xl text-2xl font-extrabold leading-snug text-brand-900 sm:text-4xl lg:text-[2.75rem] lg:leading-snug">
               {fa.home.heroTitle}
             </h1>
-            <p className="max-w-lg text-lg text-muted">{fa.home.heroText}</p>
-            <div className="flex flex-wrap gap-3">
+            <p className="max-w-lg text-base text-muted sm:text-lg">{fa.home.heroText}</p>
+            <div className="grid gap-3 sm:flex sm:flex-wrap">
               <Link href={routes.newRequest} className={buttonVariants()}>
                 <PenLine className="size-5" aria-hidden="true" />
                 {fa.home.ctaRequest}
@@ -135,10 +135,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          <ol aria-label={fa.home.flow.title} className="mx-auto w-full max-w-xs space-y-1">
+          <ol aria-label={fa.home.flow.title} className="grid w-full grid-cols-2 gap-2 lg:mx-auto lg:block lg:max-w-xs lg:space-y-1">
             {flowSteps.map((step, index) => (
               <li key={step.title}>
-                <div className="flex items-center gap-3 rounded-control border border-line bg-surface p-3 shadow-soft">
+                <div className="flex h-full flex-col items-center gap-2 rounded-control border border-line bg-surface p-3 text-center shadow-soft lg:flex-row lg:gap-3 lg:text-start">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
                     <step.icon className="size-5" aria-hidden="true" />
                   </span>
@@ -147,12 +147,12 @@ export default function HomePage() {
                     <p className="text-sm text-muted">{step.hint}</p>
                   </div>
                 </div>
-                {index < flowSteps.length - 1 && <ArrowDown className="mx-auto my-1 size-4 text-brand-600" aria-hidden="true" />}
+                {index < flowSteps.length - 1 && <ArrowDown className="mx-auto my-1 hidden size-4 text-brand-600 lg:block" aria-hidden="true" />}
               </li>
             ))}
           </ol>
 
-          <Illustration name="hero-laptop" priority className="mx-auto w-full max-w-md" />
+          <Illustration name="hero-laptop" priority className="mx-auto hidden w-full max-w-md sm:block" />
         </Container>
       </section>
 
@@ -160,8 +160,8 @@ export default function HomePage() {
         <MarketSections />
       </Suspense>
 
-      <section aria-labelledby="how-title" className="py-12">
-        <Container className="space-y-8">
+      <section aria-labelledby="how-title" className="py-8 lg:py-12">
+        <Container className="space-y-5 lg:space-y-8">
           <h2 id="how-title" className="text-center text-2xl font-extrabold text-brand-900">
             {fa.home.howTitle}
           </h2>
@@ -191,7 +191,7 @@ export default function HomePage() {
 
       <section aria-labelledby="seller-title">
         <Container>
-          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-card bg-brand-900 p-8 text-white md:flex-row md:items-center">
+          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-card bg-brand-900 p-5 text-white lg:p-8 md:flex-row md:items-center">
             <Illustration name="seller-store" className="pointer-events-none absolute -start-4 bottom-0 hidden h-full w-auto opacity-90 lg:block" />
             <div className="relative max-w-xl space-y-2">
               <h2 id="seller-title" className="text-2xl font-extrabold">

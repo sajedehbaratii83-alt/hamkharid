@@ -22,6 +22,8 @@ export function Header() {
             <Logo />
           </div>
 
+          <ThemeToggle className="lg:hidden" />
+
           <nav aria-label={fa.nav.mainNav} className="hidden lg:block">
             <NavLinks items={navItems} />
           </nav>

@@ -20,7 +20,7 @@ export function buildShareText(input: ShareInput): string {
     input.remaining > 0
       ? `هنوز ${formatNumber(input.remaining)} عدد دیگر تا تکمیل گروه لازم است؛ بپیوند تا قیمت بهتر بشود.`
       : "گروه تکمیل شده؛ هنوز می‌توانی بپیوندی.";
-  return `«${title}» با قیمت ${formatToman(input.unitPriceToman)} در هم‌خرید.\n${need}\n${input.url}`;
+  return `«${title}» با قیمت ${formatToman(input.unitPriceToman)} در هم خرید.\n${need}\n${input.url}`;
 }
 
 /** Only absolute http(s) URLs may be shared (never javascript: or data:). */

@@ -21,7 +21,7 @@ export function GroupBuyCard({ item, now }: { item: GroupBuySummary; now: Date }
           url={item.imageUrl}
           alt={item.imageAlt}
           categorySlug={item.categorySlug}
-          className="aspect-[4/3] w-full p-4"
+          className="aspect-[16/10] w-full p-4 sm:aspect-[4/3]"
         />
         <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
           <StatusChip status={item.displayStatus} />

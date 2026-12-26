@@ -1,3 +1,4 @@
+import { MobileTabBar } from "@/components/layout/mobile-tabbar";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import type { Metadata, Viewport } from "next";
@@ -52,6 +53,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {children}
           </main>
           <Footer />
+          {/* فضای خالی تا نوار پایین موبایل روی محتوا نیفتد */}
+          <div aria-hidden="true" className="h-16 bg-brand-700 lg:hidden" />
+          <MobileTabBar />
         </SessionProvider>
         <ServiceWorkerRegister />
       </body>
