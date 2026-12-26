@@ -7,6 +7,7 @@ import { QuickDock } from "./quick-dock";
 import { ThemeToggle } from "./theme-toggle";
 
 const navItems: NavItem[] = [
+  { href: routes.home, label: fa.nav.home },
   { href: routes.groupBuys, label: fa.nav.groupBuys },
   { href: routes.requests, label: fa.nav.requests },
   { href: routes.newRequest, label: fa.nav.newRequest },
